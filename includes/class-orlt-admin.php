@@ -68,7 +68,10 @@ class ORLT_Admin {
 		register_setting(
 			'orlt_settings',
 			'orlt_account_sid',
-			array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' )
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			)
 		);
 		register_setting(
 			'orlt_settings',
@@ -81,25 +84,42 @@ class ORLT_Admin {
 		register_setting(
 			'orlt_settings',
 			'orlt_from_number',
-			array( 'type' => 'string', 'sanitize_callback' => array( $this, 'sanitize_from_number' ) )
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => array( $this, 'sanitize_from_number' ),
+			)
 		);
 		$plain = array(
-			'orlt_webhook_base_url'          => array( $this, 'sanitize_webhook_base' ),
-			'orlt_status_ready_for_pickup'   => array( $this, 'sanitize_order_status' ),
-			'orlt_pickup_match'              => 'sanitize_text_field',
-			'orlt_message_ready_for_pickup'  => 'sanitize_textarea_field',
-			'orlt_checkout_consent_label'    => 'sanitize_text_field',
-			'orlt_sms_consent_meta'          => 'sanitize_text_field',
-			'orlt_stop_reply'                => 'sanitize_textarea_field',
-			'orlt_help_reply'                => 'sanitize_textarea_field',
-			'orlt_start_reply'               => 'sanitize_textarea_field',
-			'orlt_sms_footer_text'           => 'sanitize_text_field',
+			'orlt_webhook_base_url'         => array( $this, 'sanitize_webhook_base' ),
+			'orlt_status_ready_for_pickup'  => array( $this, 'sanitize_order_status' ),
+			'orlt_pickup_match'             => 'sanitize_text_field',
+			'orlt_message_ready_for_pickup' => 'sanitize_textarea_field',
+			'orlt_checkout_consent_label'   => 'sanitize_text_field',
+			'orlt_sms_consent_meta'         => 'sanitize_text_field',
+			'orlt_stop_reply'               => 'sanitize_textarea_field',
+			'orlt_help_reply'               => 'sanitize_textarea_field',
+			'orlt_start_reply'              => 'sanitize_textarea_field',
+			'orlt_sms_footer_text'          => 'sanitize_text_field',
 		);
 		foreach ( $plain as $key => $cb ) {
-			register_setting( 'orlt_settings', $key, array( 'type' => 'string', 'sanitize_callback' => $cb ) );
+			register_setting(
+				'orlt_settings',
+				$key,
+				array(
+					'type'              => 'string',
+					'sanitize_callback' => $cb,
+				)
+			);
 		}
 		foreach ( array( 'orlt_auto_ready_enabled', 'orlt_auto_ready_sms', 'orlt_ready_require_local_pickup', 'orlt_require_sms_consent', 'orlt_checkout_consent_enabled', 'orlt_checkout_consent_required', 'orlt_sms_footer_enabled' ) as $box ) {
-			register_setting( 'orlt_settings', $box, array( 'type' => 'integer', 'sanitize_callback' => array( $this, 'sanitize_checkbox' ) ) );
+			register_setting(
+				'orlt_settings',
+				$box,
+				array(
+					'type'              => 'integer',
+					'sanitize_callback' => array( $this, 'sanitize_checkbox' ),
+				)
+			);
 		}
 	}
 
@@ -153,7 +173,7 @@ class ORLT_Admin {
 		if ( ! current_user_can( ORLT_Caps::manage() ) ) {
 			wp_die( esc_html__( 'Forbidden', 'orderring-lite' ) );
 		}
-		$twilio = ORLT_Twilio::instance();
+		$twilio  = ORLT_Twilio::instance();
 		$sms_url = ORLT_Webhooks::rest_url( 'sms' );
 		?>
 		<div class="wrap orlt-wrap">
@@ -161,8 +181,22 @@ class ORLT_Admin {
 			<p class="description"><?php echo esc_html__( 'Ready-for-pickup SMS via your own Twilio account. You pay Twilio directly, zero markup.', 'orderring-lite' ); ?></p>
 
 			<div class="orlt-upgrade">
-				<p><strong><?php echo esc_html__( 'Want voice, WhatsApp, two-way chat, and bulk reminders?', 'orderring-lite' ); ?></strong>
-				<?php echo esc_html__( 'Those live in OrderRing (the paid plugin), sold separately. This Lite plugin stays fully functional either way.', 'orderring-lite' ); ?></p>
+				<p><strong><?php echo esc_html__( 'Need voice calls, WhatsApp, two-way chat, or bulk reminders?', 'orderring-lite' ); ?></strong></p>
+				<p><?php echo esc_html__( 'Those features are part of OrderRing Pro, sold separately on tillpress.com:', 'orderring-lite' ); ?></p>
+				<ul>
+					<li><?php echo esc_html__( 'Voice calls to customers directly from the order screen', 'orderring-lite' ); ?></li>
+					<li><?php echo esc_html__( 'WhatsApp notifications using your Twilio WhatsApp sender', 'orderring-lite' ); ?></li>
+					<li><?php echo esc_html__( 'Two-way customer SMS & WhatsApp chat history in WooCommerce', 'orderring-lite' ); ?></li>
+					<li><?php echo esc_html__( 'Automated Shipped notifications and pickup reminders', 'orderring-lite' ); ?></li>
+					<li><?php echo esc_html__( 'Bulk and scheduled pickup reminders', 'orderring-lite' ); ?></li>
+					<li><?php echo esc_html__( 'Customizable message templates and delivery analytics', 'orderring-lite' ); ?></li>
+				</ul>
+				<p>
+					<a class="button" href="<?php echo esc_url( 'https://tillpress.com/orderring/' ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php echo esc_html__( 'View OrderRing Pro', 'orderring-lite' ); ?> &rarr;
+					</a>
+				</p>
+				<p class="description"><?php echo esc_html__( 'OrderRing Lite remains permanently free and fully functional. No license key, no lock, and zero phone-home.', 'orderring-lite' ); ?></p>
 			</div>
 
 			<form method="post" action="options.php">

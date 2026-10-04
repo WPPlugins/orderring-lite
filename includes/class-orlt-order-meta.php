@@ -56,10 +56,10 @@ class ORLT_Order_Meta {
 			return;
 		}
 
-		$phone   = (string) $order->get_billing_phone();
-		$state   = ORLT_Twilio::instance()->get_sms_consent_state( $order->get_id() );
-		$opted   = $phone && ORLT_Twilio::instance()->phone_is_opted_out( $phone );
-		$tpl     = ORLT_Auto::get_message_template();
+		$phone = (string) $order->get_billing_phone();
+		$state = ORLT_Twilio::instance()->get_sms_consent_state( $order->get_id() );
+		$opted = $phone && ORLT_Twilio::instance()->phone_is_opted_out( $phone );
+		$tpl   = ORLT_Auto::get_message_template();
 		?>
 		<div class="orlt-order-box" data-order="<?php echo esc_attr( (string) $order->get_id() ); ?>">
 			<p><strong><?php echo esc_html( $phone ? $phone : __( 'No billing phone', 'orderring-lite' ) ); ?></strong></p>
@@ -78,7 +78,7 @@ class ORLT_Order_Meta {
 				<button type="button" class="button orlt-use-tpl"><?php echo esc_html__( 'Use Ready for Pickup template', 'orderring-lite' ); ?></button>
 			</p>
 			<p>
-				<textarea class="widefat orlt-sms-body" rows="4"><?php echo esc_textarea( $tpl ); ?></textarea>
+				<textarea class="widefat orlt-sms-body" rows="4" data-tpl="<?php echo esc_attr( $tpl ); ?>"><?php echo esc_textarea( $tpl ); ?></textarea>
 			</p>
 			<p>
 				<button type="button" class="button button-primary orlt-send-sms"><?php echo esc_html__( 'Send SMS', 'orderring-lite' ); ?></button>

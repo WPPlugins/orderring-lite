@@ -4,7 +4,7 @@ Tags: woocommerce, sms, twilio, pickup, notifications
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
@@ -55,8 +55,23 @@ Twilio's terms and privacy policy:
 
 == Frequently Asked Questions ==
 
-= Do I need a Twilio account? =
-Yes. You provide Account SID, Auth Token, and From Number. You pay Twilio directly.
+= Do I need a Tillpress account? =
+No. OrderRing Lite is completely self-contained. There is no account to create, no login, no license key, and no call to Tillpress (the author's) servers — ever. You only need your own Twilio account to send messages.
+
+= Does it work with a Twilio trial account? =
+Yes. Enter the trial Account SID, Auth Token, and From Number on the settings screen like any other Twilio account. Twilio trial accounts can only send to numbers you have verified in the Twilio Console, so use that for a smoke test. When you are ready to text real customers, upgrade the Twilio account itself — this plugin does not sell Twilio service and has no trial of its own.
+
+= Do I need a Twilio account, and who pays for texts? =
+Yes. You provide Account SID, Auth Token, and a From Number from your own Twilio account. You contract with Twilio directly; this plugin only calls the Twilio API with the credentials you enter. OrderRing Lite never bills you for messages and adds no markup.
+
+= How much does each SMS actually cost? =
+Whatever Twilio charges for that destination — typically a few cents in the US, more for some international routes, plus any A2P 10DLC or sender-registration fees Twilio collects. The plugin does not resell messages, hold a balance, or add a per-text fee. Check Twilio's current SMS pricing for your From number and destination country before you go live.
+
+= Where do SMS charges come from? =
+From your own Twilio account. You contract with Twilio directly and Twilio bills you for every message at Twilio's rates. OrderRing Lite adds no markup and never handles payment for messaging — the plugin only calls the Twilio API with the credentials you enter.
+
+= What data leaves my site? =
+Only what you send to Twilio, and only when you (or the "Ready for Pickup" automation) send a message: the destination phone number, your Twilio "from" number, and the message body (which may include the customer's first name, order number, order total, and tracking number from the merge tags you configure). Nothing is sent to the plugin author or any other third party — there is no license check, telemetry, or phone-home. See the "External services" section above for the full breakdown.
 
 = Do I need A2P 10DLC? =
 If you text US mobile numbers, carriers require A2P 10DLC (or a verified toll-free number). Register that in the Twilio Console. This plugin does not file it for you.
@@ -65,16 +80,24 @@ If you text US mobile numbers, carriers require A2P 10DLC (or a verified toll-fr
 No. Every feature listed above works without a key, trial, or phone-home to the author.
 
 = What if I also install OrderRing (the paid plugin)? =
-Lite steps aside so you do not send duplicate SMS. You can deactivate Lite.
+Lite steps aside so you do not send duplicate SMS. While both are active, Lite stays idle and shows a notice on the Plugins screen. You can deactivate Lite.
 
 = Can I set credentials in wp-config.php? =
-Yes. Define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM_NUMBER` (the older `ORL_` names still work).
+Yes. Define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM_NUMBER` (the older `ORL_` names still work). Constants override the settings fields so credentials can stay out of the database.
+
+== Screenshots ==
+
+1. OrderRing Lite settings screen — enter your own Twilio Account SID, Auth Token, and From Number. No license key, no account sign-up.
+2. The Ready-for-Pickup message template with merge tags (first name, order number, total, tracking) and the status that triggers the automatic SMS.
+3. Sending an SMS straight from the WooCommerce order screen, with the delivery result and the customer's consent badge.
+4. Twilio credentials with "Test connection" — a read-only call that confirms your account is valid before you send.
 
 == Changelog ==
 
-
-
-
+= 1.0.6 =
+* Fix: "Use Ready for Pickup template" restores the saved template instead of your edited text.
+* New: a one-time, dismissible request for a wordpress.org review, shown to admins only after 10 sent texts and 14 days.
+* Clearer wording in the settings panel about what OrderRing Pro adds.
 
 = 1.0.5 =
 * Prefix all functions, options, hooks, roles, custom tables, and script/style handles with the distinct "orlt" prefix (wp.org 4-character prefix guideline). Existing settings, opt-out lists, and message logs migrate automatically on update.
@@ -94,6 +117,10 @@ Yes. Define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM_NUMBER` (th
 * Plugin Check: translators comment, TwiML escaping, drop unused logger queries
 * readme: Tested up to 7.0
 * Restore failed-SMS order notes; stop calling a missing Shipped helper
-
 = 1.0.0 =
 * First public release: Ready-for-pickup SMS, checkout consent, STOP/HELP/START
+
+== Upgrade Notice ==
+
+= 1.0.5 =
+Internal prefix change to "orlt" for wordpress.org compliance. Your settings, opt-out lists, and message logs migrate automatically — no reconfiguration needed.

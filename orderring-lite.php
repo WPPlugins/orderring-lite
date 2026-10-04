@@ -3,8 +3,8 @@
  * Plugin Name:       OrderRing Lite
  * Plugin URI:        https://tillpress.com/lite/
  * Description:       Ready-for-pickup SMS for WooCommerce via your own Twilio account. Checkout consent and STOP/HELP/START included. Bring your own Twilio account — you pay Twilio directly, zero markup.
- * Version:           1.0.5
- * Author:            AlexTechGamer
+ * Version:           1.0.6
+ * Author:            Tillpress
  * Author URI:        https://tillpress.com
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ORLT_VERSION', '1.0.5' );
+define( 'ORLT_VERSION', '1.0.6' );
 define( 'ORLT_BRAND_NAME', 'OrderRing Lite' );
 define( 'ORLT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ORLT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -35,8 +35,9 @@ require_once ORLT_PLUGIN_DIR . 'includes/class-orlt-order-meta.php';
 require_once ORLT_PLUGIN_DIR . 'includes/class-orlt-statuses.php';
 require_once ORLT_PLUGIN_DIR . 'includes/class-orlt-auto.php';
 require_once ORLT_PLUGIN_DIR . 'includes/class-orlt-checkout.php';
+require_once ORLT_PLUGIN_DIR . 'includes/class-orlt-review-nudge.php';
 
-final class OrderRing_Lite {
+final class ORLT_Plugin {
 
 	private static $instance = null;
 
@@ -71,6 +72,7 @@ final class OrderRing_Lite {
 		ORLT_Logger::backfill_opt_out_last10();
 		$this->seed_defaults();
 		ORLT_Caps::maybe_seed();
+		ORLT_Review_Nudge::maybe_store_install_time();
 		update_option( 'orlt_db_version', ORLT_VERSION );
 	}
 
@@ -90,13 +92,28 @@ final class OrderRing_Lite {
 		}
 
 		$option_map = array(
-			'orl_account_sid', 'orl_auth_token', 'orl_from_number', 'orl_webhook_base_url',
-			'orl_db_version', 'orl_status_ready_for_pickup', 'orl_auto_ready_enabled',
-			'orl_auto_ready_sms', 'orl_message_ready_for_pickup', 'orl_ready_require_local_pickup',
-			'orl_pickup_match', 'orl_checkout_consent_enabled', 'orl_checkout_consent_required',
-			'orl_checkout_consent_label', 'orl_require_sms_consent', 'orl_sms_consent_meta',
-			'orl_stop_reply', 'orl_help_reply', 'orl_start_reply', 'orl_sms_footer_enabled',
-			'orl_sms_footer_text', 'orl_caps_seeded',
+			'orl_account_sid',
+			'orl_auth_token',
+			'orl_from_number',
+			'orl_webhook_base_url',
+			'orl_db_version',
+			'orl_status_ready_for_pickup',
+			'orl_auto_ready_enabled',
+			'orl_auto_ready_sms',
+			'orl_message_ready_for_pickup',
+			'orl_ready_require_local_pickup',
+			'orl_pickup_match',
+			'orl_checkout_consent_enabled',
+			'orl_checkout_consent_required',
+			'orl_checkout_consent_label',
+			'orl_require_sms_consent',
+			'orl_sms_consent_meta',
+			'orl_stop_reply',
+			'orl_help_reply',
+			'orl_start_reply',
+			'orl_sms_footer_enabled',
+			'orl_sms_footer_text',
+			'orl_caps_seeded',
 		);
 		foreach ( $option_map as $old_key ) {
 			$new_key = 'orlt_' . substr( $old_key, 4 );
@@ -141,21 +158,21 @@ final class OrderRing_Lite {
 
 	public function seed_defaults() {
 		$defaults = array(
-			'orlt_sms_consent_meta'          => '_orlt_sms_consent',
-			'orlt_pickup_match'              => 'local_title',
-			'orlt_ready_require_local_pickup'=> 0,
-			'orlt_status_ready_for_pickup'   => 'wc-ready-for-pickup',
-			'orlt_auto_ready_enabled'        => 1,
-			'orlt_auto_ready_sms'            => 1,
-			'orlt_require_sms_consent'       => 1,
-			'orlt_checkout_consent_enabled'  => 1,
-			'orlt_checkout_consent_required' => 0,
-			'orlt_checkout_consent_label'    => 'I agree to receive SMS updates about my order (msg & data rates may apply). Reply STOP to opt out.',
-			'orlt_sms_footer_enabled'        => 0,
-			'orlt_sms_footer_text'           => 'Reply STOP to opt out. Msg & data rates may apply.',
-			'orlt_message_ready_for_pickup'  => 'Hello {customer_first_name}. Your order #{order_number} is ready for pickup. Please come to the store when convenient. Thank you.',
-			'orlt_stop_reply'                => 'You have been unsubscribed from SMS messages. Reply START to re-subscribe. Msg&data rates may apply.',
-			'orlt_start_reply'               => 'You have been re-subscribed to SMS messages. Reply STOP to opt out.',
+			'orlt_sms_consent_meta'           => '_orlt_sms_consent',
+			'orlt_pickup_match'               => 'local_title',
+			'orlt_ready_require_local_pickup' => 0,
+			'orlt_status_ready_for_pickup'    => 'wc-ready-for-pickup',
+			'orlt_auto_ready_enabled'         => 1,
+			'orlt_auto_ready_sms'             => 1,
+			'orlt_require_sms_consent'        => 1,
+			'orlt_checkout_consent_enabled'   => 1,
+			'orlt_checkout_consent_required'  => 0,
+			'orlt_checkout_consent_label'     => 'I agree to receive SMS updates about my order (msg & data rates may apply). Reply STOP to opt out.',
+			'orlt_sms_footer_enabled'         => 0,
+			'orlt_sms_footer_text'            => 'Reply STOP to opt out. Msg & data rates may apply.',
+			'orlt_message_ready_for_pickup'   => 'Hello {customer_first_name}. Your order #{order_number} is ready for pickup. Please come to the store when convenient. Thank you.',
+			'orlt_stop_reply'                 => 'You have been unsubscribed from SMS messages. Reply START to re-subscribe. Msg&data rates may apply.',
+			'orlt_start_reply'                => 'You have been re-subscribed to SMS messages. Reply STOP to opt out.',
 		);
 
 		foreach ( $defaults as $key => $value ) {
@@ -184,6 +201,7 @@ final class OrderRing_Lite {
 			ORLT_Logger::backfill_opt_out_last10();
 			$this->seed_defaults();
 			ORLT_Caps::maybe_seed();
+			ORLT_Review_Nudge::maybe_store_install_time();
 			update_option( 'orlt_db_version', ORLT_VERSION );
 		}
 
@@ -196,6 +214,7 @@ final class OrderRing_Lite {
 		ORLT_Statuses::instance();
 		ORLT_Auto::instance();
 		ORLT_Checkout::instance();
+		ORLT_Review_Nudge::instance();
 	}
 
 	public function pro_is_active() {
@@ -203,6 +222,10 @@ final class OrderRing_Lite {
 	}
 
 	public function pro_active_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || $screen->id !== 'plugins' ) {
+			return;
+		}
 		echo '<div class="notice notice-info"><p>';
 		echo esc_html__( 'OrderRing (Pro) is active, so OrderRing Lite is idle. You can deactivate Lite — Pro already includes these SMS tools.', 'orderring-lite' );
 		echo '</p></div>';
@@ -221,4 +244,4 @@ final class OrderRing_Lite {
 	}
 }
 
-OrderRing_Lite::instance();
+ORLT_Plugin::instance();

@@ -92,6 +92,7 @@ class ORLT_Checkout {
 	 * @param WC_Order $order Order being created.
 	 * @param array    $data  Posted checkout data.
 	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $data is part of the fixed WooCommerce checkout hook signature.
 	public function save_classic_to_order( $order, $data ) {
 		// Classic checkbox: key present with value = yes; missing key = explicit no (user left unchecked).
 		$consented = ! empty( $_POST['orlt_sms_consent'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WC checkout nonce already verified.

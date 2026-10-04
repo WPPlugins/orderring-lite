@@ -12,7 +12,7 @@ if ( defined( 'TOC_VERSION' ) || class_exists( 'Twilio_Order_Communicator', fals
 	return;
 }
 
-$options = array(
+$orlt_options = array(
 	'orlt_account_sid',
 	'orlt_auth_token',
 	'orlt_from_number',
@@ -35,6 +35,8 @@ $options = array(
 	'orlt_sms_footer_enabled',
 	'orlt_sms_footer_text',
 	'orlt_caps_seeded',
+	'orlt_installed_at',
+	'orlt_review_nudge_dismissed',
 	'orlt_prefix_migrated',
 	// Legacy 3-char-prefix options from installs that pre-date 1.0.5.
 	'orl_account_sid',
@@ -61,8 +63,8 @@ $options = array(
 	'orl_caps_seeded',
 );
 
-foreach ( $options as $key ) {
-	delete_option( $key );
+foreach ( $orlt_options as $orlt_key ) {
+	delete_option( $orlt_key );
 }
 
 global $wpdb;
@@ -78,13 +80,13 @@ if ( isset( $wpdb ) ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'orl_sms_opt_outs' );
 }
 
-foreach ( array( 'administrator', 'shop_manager', 'editor', 'author', 'contributor', 'subscriber' ) as $role_key ) {
-	$role = get_role( $role_key );
-	if ( ! $role ) {
+foreach ( array( 'administrator', 'shop_manager', 'editor', 'author', 'contributor', 'subscriber' ) as $orlt_role_key ) {
+	$orlt_role = get_role( $orlt_role_key );
+	if ( ! $orlt_role ) {
 		continue;
 	}
-	$role->remove_cap( 'orlt_manage' );
-	$role->remove_cap( 'orlt_send' );
-	$role->remove_cap( 'orl_manage' );
-	$role->remove_cap( 'orl_send' );
+	$orlt_role->remove_cap( 'orlt_manage' );
+	$orlt_role->remove_cap( 'orlt_send' );
+	$orlt_role->remove_cap( 'orl_manage' );
+	$orlt_role->remove_cap( 'orl_send' );
 }

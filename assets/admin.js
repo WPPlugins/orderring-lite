@@ -27,12 +27,13 @@
 
 	$(document).on('click', '.orlt-use-tpl', function () {
 		var $box = $(this).closest('.orlt-order-box');
-		// Template is already the textarea default; re-read from current value if user cleared it.
+		// Restore the saved Ready for Pickup template (rendered into data-tpl). It used to be captured
+		// on the first click, i.e. after the owner had already edited the box, so it restored their text.
 		var $ta = $box.find('.orlt-sms-body');
-		if (!$ta.data('tpl')) {
-			$ta.data('tpl', $ta.val());
+		var tpl = $ta.attr('data-tpl');
+		if (typeof tpl === 'string' && tpl !== '') {
+			$ta.val(tpl).trigger('input');
 		}
-		$ta.val($ta.data('tpl'));
 	});
 
 	$(document).on('click', '.orlt-send-sms', function () {

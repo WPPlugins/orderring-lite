@@ -92,10 +92,13 @@ class ORLT_Logger {
 
 	public static function backfill_opt_out_last10() {
 		global $wpdb;
+		// SUBSTR(col, -10) returns the last 10 characters and is portable across
+		// MySQL/MariaDB and SQLite (RIGHT() is MySQL-only and errors on the SQLite
+		// drop-in that WordPress Playground uses). One maintenance pass on upgrade.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE %i SET phone_last10 = RIGHT(phone_digits, 10) WHERE phone_last10 = '' AND phone_digits <> ''",
+				"UPDATE %i SET phone_last10 = SUBSTR(phone_digits, -10) WHERE phone_last10 = '' AND phone_digits <> ''",
 				$wpdb->prefix . 'orlt_sms_opt_outs'
 			)
 		);
@@ -129,7 +132,7 @@ class ORLT_Logger {
 			'resolved'      => 0,
 			'admin_user_id' => get_current_user_id(),
 		);
-		$data = wp_parse_args( $args, $defaults );
+		$data     = wp_parse_args( $args, $defaults );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
@@ -303,11 +306,15 @@ class ORLT_Logger {
 				'orderby' => 'date',
 				'order'   => 'DESC',
 				'status'  => $statuses,
+				'type'    => 'shop_order',
 				'return'  => 'objects',
 			)
 		);
 
 		foreach ( $orders as $order ) {
+			if ( ! is_callable( array( $order, 'get_billing_phone' ) ) ) {
+				continue;
+			}
 			$billing = $this->digits_only( $order->get_billing_phone() );
 			if ( $billing !== '' && substr( $billing, -10 ) === $tail ) {
 				return $order->get_id();
@@ -394,6 +401,9 @@ class ORLT_Logger {
 			if ( ! $order ) {
 				continue;
 			}
+			if ( ! is_callable( array( $order, 'get_billing_phone' ) ) ) {
+				continue;
+			}
 			$billing = $this->digits_only( $order->get_billing_phone() );
 			if ( $billing !== '' && substr( $billing, -10 ) === $tail ) {
 				return (int) $order_id;
@@ -460,23 +470,90 @@ class ORLT_Logger {
 
 	public function calling_code_map() {
 		return array(
-			'US' => '1',  'CA' => '1',  'PR' => '1',  'DO' => '1',
-			'GB' => '44', 'IE' => '353','FR' => '33', 'DE' => '49', 'ES' => '34',
-			'IT' => '39', 'NL' => '31', 'BE' => '32', 'LU' => '352','PT' => '351',
-			'AT' => '43', 'CH' => '41', 'DK' => '45', 'SE' => '46', 'NO' => '47',
-			'FI' => '358','IS' => '354','PL' => '48', 'CZ' => '420','SK' => '421',
-			'HU' => '36', 'RO' => '40', 'BG' => '359','GR' => '30', 'HR' => '385',
-			'SI' => '386','RS' => '381','EE' => '372','LV' => '371','LT' => '370',
-			'UA' => '380','RU' => '7',  'TR' => '90', 'IL' => '972','SA' => '966',
-			'AE' => '971','QA' => '974','KW' => '965','BH' => '973','OM' => '968',
-			'JO' => '962','LB' => '961','EG' => '20', 'MA' => '212','DZ' => '213',
-			'TN' => '216','ZA' => '27', 'NG' => '234','KE' => '254','GH' => '233',
-			'AU' => '61', 'NZ' => '64', 'JP' => '81', 'KR' => '82', 'CN' => '86',
-			'HK' => '852','TW' => '886','SG' => '65', 'MY' => '60', 'TH' => '66',
-			'ID' => '62', 'PH' => '63', 'VN' => '84', 'IN' => '91', 'PK' => '92',
-			'BD' => '880','LK' => '94', 'MX' => '52', 'BR' => '55', 'AR' => '54',
-			'CL' => '56', 'CO' => '57', 'PE' => '51', 'VE' => '58', 'EC' => '593',
-			'UY' => '598','PY' => '595','BO' => '591','CR' => '506','PA' => '507',
+			'US' => '1',
+			'CA' => '1',
+			'PR' => '1',
+			'DO' => '1',
+			'GB' => '44',
+			'IE' => '353',
+			'FR' => '33',
+			'DE' => '49',
+			'ES' => '34',
+			'IT' => '39',
+			'NL' => '31',
+			'BE' => '32',
+			'LU' => '352',
+			'PT' => '351',
+			'AT' => '43',
+			'CH' => '41',
+			'DK' => '45',
+			'SE' => '46',
+			'NO' => '47',
+			'FI' => '358',
+			'IS' => '354',
+			'PL' => '48',
+			'CZ' => '420',
+			'SK' => '421',
+			'HU' => '36',
+			'RO' => '40',
+			'BG' => '359',
+			'GR' => '30',
+			'HR' => '385',
+			'SI' => '386',
+			'RS' => '381',
+			'EE' => '372',
+			'LV' => '371',
+			'LT' => '370',
+			'UA' => '380',
+			'RU' => '7',
+			'TR' => '90',
+			'IL' => '972',
+			'SA' => '966',
+			'AE' => '971',
+			'QA' => '974',
+			'KW' => '965',
+			'BH' => '973',
+			'OM' => '968',
+			'JO' => '962',
+			'LB' => '961',
+			'EG' => '20',
+			'MA' => '212',
+			'DZ' => '213',
+			'TN' => '216',
+			'ZA' => '27',
+			'NG' => '234',
+			'KE' => '254',
+			'GH' => '233',
+			'AU' => '61',
+			'NZ' => '64',
+			'JP' => '81',
+			'KR' => '82',
+			'CN' => '86',
+			'HK' => '852',
+			'TW' => '886',
+			'SG' => '65',
+			'MY' => '60',
+			'TH' => '66',
+			'ID' => '62',
+			'PH' => '63',
+			'VN' => '84',
+			'IN' => '91',
+			'PK' => '92',
+			'BD' => '880',
+			'LK' => '94',
+			'MX' => '52',
+			'BR' => '55',
+			'AR' => '54',
+			'CL' => '56',
+			'CO' => '57',
+			'PE' => '51',
+			'VE' => '58',
+			'EC' => '593',
+			'UY' => '598',
+			'PY' => '595',
+			'BO' => '591',
+			'CR' => '506',
+			'PA' => '507',
 			'GT' => '502',
 		);
 	}

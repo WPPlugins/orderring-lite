@@ -87,10 +87,8 @@ class ORLT_Caps {
 			$role->add_cap( self::CAP_MANAGE );
 		}
 		// Administrators can also send by default if somehow stripped during seed race.
-		if ( $role && ! $role->has_cap( self::CAP_SEND ) && get_option( self::SEEDED_OPTION, false ) ) {
-			// Do not re-add send if the store intentionally removed it from admin via matrix —
-			// only force manage. Send is optional for admins who only configure.
-		}
+		// Intentionally not force-re-adding CAP_SEND here: if a store removed Send from
+		// admin via the roles matrix, respect that. Only manage is force-restored above.
 	}
 
 	/**
@@ -139,6 +137,4 @@ class ORLT_Caps {
 		}
 		return (bool) $has_manage_woo || (bool) $has_edit_orders;
 	}
-
 }
-

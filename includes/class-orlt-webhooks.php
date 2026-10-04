@@ -184,7 +184,7 @@ class ORLT_Webhooks {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Twilio signed webhook, not a WP form.
-		$sid    = isset( $_POST['MessageSid'] ) ? sanitize_text_field( wp_unslash( $_POST['MessageSid'] ) ) : '';
+		$sid = isset( $_POST['MessageSid'] ) ? sanitize_text_field( wp_unslash( $_POST['MessageSid'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Twilio signed webhook, not a WP form.
 		$status = isset( $_POST['MessageStatus'] ) ? sanitize_text_field( wp_unslash( $_POST['MessageStatus'] ) ) : '';
 
@@ -242,7 +242,7 @@ class ORLT_Webhooks {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$body = isset( $_POST['Body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['Body'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$sid  = isset( $_POST['MessageSid'] ) ? sanitize_text_field( wp_unslash( $_POST['MessageSid'] ) ) : '';
+		$sid = isset( $_POST['MessageSid'] ) ? sanitize_text_field( wp_unslash( $_POST['MessageSid'] ) ) : '';
 
 		if ( empty( $from ) || $body === '' ) {
 			status_header( 400 );
@@ -284,8 +284,8 @@ class ORLT_Webhooks {
 		$norm    = preg_replace( '/\s+/', ' ', strtoupper( trim( $body ) ) );
 		$keyword = preg_replace( '/[^A-Z]/', '', $norm );
 
-		$stop_words  = array( 'STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT' );
-		$help_words  = array( 'HELP', 'INFO' );
+		$stop_words = array( 'STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT' );
+		$help_words = array( 'HELP', 'INFO' );
 		// START / UNSTOP only — do not treat bare YES as re-subscribe (too easy to match casual replies).
 		$start_words = array( 'START', 'UNSTOP' );
 
@@ -327,6 +327,7 @@ class ORLT_Webhooks {
 				}
 			}
 		} else {
+			// phpcs:ignore Universal.ControlStructures.DisallowLonelyIf.Found -- Kept structurally identical to OrderRing Pro's toc-webhooks for the Lite<->Pro source-parity test.
 			if ( $order_id ) {
 				$order = wc_get_order( $order_id );
 				if ( $order ) {

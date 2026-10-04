@@ -125,6 +125,7 @@ class ORLT_Twilio {
 		$args = array(
 			'method'  => $method,
 			'headers' => array(
+				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic Auth header for the Twilio REST API, not obfuscation.
 				'Authorization' => 'Basic ' . base64_encode( $creds['sid'] . ':' . $creds['token'] ),
 			),
 			'timeout' => 20,
@@ -313,7 +314,7 @@ class ORLT_Twilio {
 					$data .= $key . $value;
 				}
 			}
-			$expected = base64_encode( hash_hmac( 'sha1', $data, $creds['token'], true ) );
+			$expected = base64_encode( hash_hmac( 'sha1', $data, $creds['token'], true ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Twilio X-Twilio-Signature is a base64-encoded HMAC-SHA1; must match Twilio's wire format.
 			if ( hash_equals( $expected, $signature ) ) {
 				return true;
 			}
@@ -347,8 +348,8 @@ class ORLT_Twilio {
 		}
 
 		if ( ! empty( $_SERVER['HTTP_HOST'] ) ) {
-			$host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
-			$fwd  = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] )
+			$host   = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
+			$fwd    = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] )
 				? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) )
 				: '';
 			$scheme = ( $fwd === 'https' || is_ssl() ) ? 'https' : 'http';
@@ -397,7 +398,7 @@ class ORLT_Twilio {
 			return array( 'success' => false, 'error' => __( 'Credentials missing. Save Account SID, Auth Token and From Number first.', 'orderring-lite' ) );
 		}
 
-		$creds = $this->get_credentials();
+		$creds  = $this->get_credentials();
 		$result = $this->request( 'GET', 'Accounts/' . rawurlencode( $creds['sid'] ) . '.json' );
 
 		if ( empty( $result['success'] ) ) {
@@ -442,23 +443,35 @@ class ORLT_Twilio {
 	}
 
 	public function send_sms( $to, $body, $order_id = 0, $force = false ) {
-		$creds   = $this->get_credentials();
+		$creds = $this->get_credentials();
 		if ( ! $this->is_configured() ) {
-			return array( 'success' => false, 'error' => __( 'Twilio credentials not configured.', 'orderring-lite' ) );
+			return array(
+				'success' => false,
+				'error'   => __( 'Twilio credentials not configured.', 'orderring-lite' ),
+			);
 		}
 
 		$to = ORLT_Logger::instance()->normalize_phone( $to );
 		if ( empty( $to ) || ! self::is_e164( $to ) ) {
-			return array( 'success' => false, 'error' => __( 'Invalid phone number (must be E.164, e.g. +15055551234).', 'orderring-lite' ) );
+			return array(
+				'success' => false,
+				'error'   => __( 'Invalid phone number (must be E.164, e.g. +15055551234).', 'orderring-lite' ),
+			);
 		}
 
 		if ( ! $force && $this->phone_is_opted_out( $to ) ) {
-			return array( 'success' => false, 'error' => __( 'Phone number has opted out (STOP).', 'orderring-lite' ) );
+			return array(
+				'success' => false,
+				'error'   => __( 'Phone number has opted out (STOP).', 'orderring-lite' ),
+			);
 		}
 
 		if ( ! $force && get_option( 'orlt_require_sms_consent', 1 ) ) {
 			if ( $order_id && ! $this->customer_consented_sms( $order_id ) ) {
-				return array( 'success' => false, 'error' => __( 'Customer has not consented to SMS.', 'orderring-lite' ) );
+				return array(
+					'success' => false,
+					'error'   => __( 'Customer has not consented to SMS.', 'orderring-lite' ),
+				);
 			}
 		}
 
@@ -470,8 +483,8 @@ class ORLT_Twilio {
 		$body = $this->append_sms_footer( $body );
 
 		$status_cb = $this->webhook_url( 'orlt_msg_status' );
-		$from     = $creds['from'];
-		$to_addr  = $to;
+		$from      = $creds['from'];
+		$to_addr   = $to;
 
 		$result = $this->request(
 			'POST',
@@ -486,12 +499,18 @@ class ORLT_Twilio {
 		);
 
 		if ( empty( $result['success'] ) ) {
-			return array( 'success' => false, 'error' => $result['error'] ?? __( 'Unknown Twilio error', 'orderring-lite' ) );
+			return array(
+				'success' => false,
+				'error'   => $result['error'] ?? __( 'Unknown Twilio error', 'orderring-lite' ),
+			);
 		}
 
 		$data = $result['data'];
 		if ( empty( $data['sid'] ) ) {
-			return array( 'success' => false, 'error' => __( 'Unknown Twilio error', 'orderring-lite' ) );
+			return array(
+				'success' => false,
+				'error'   => __( 'Unknown Twilio error', 'orderring-lite' ),
+			);
 		}
 
 		ORLT_Logger::instance()->log(
