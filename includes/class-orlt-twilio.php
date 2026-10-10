@@ -443,6 +443,12 @@ class ORLT_Twilio {
 	}
 
 	public function send_sms( $to, $body, $order_id = 0, $force = false ) {
+		if ( $order_id && class_exists( 'ORLT_Demo' ) && ORLT_Demo::is_demo_order( $order_id ) ) {
+			return array(
+				'success' => false,
+				'error'   => __( 'This is an OrderRing Lite demo order. Demo orders are never texted.', 'orderring-lite' ),
+			);
+		}
 		$creds = $this->get_credentials();
 		if ( ! $this->is_configured() ) {
 			return array(
