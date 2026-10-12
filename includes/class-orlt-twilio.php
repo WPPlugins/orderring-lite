@@ -52,6 +52,25 @@ class ORLT_Twilio {
 		return ( false !== strpos( $msg, 'timed out' ) || false !== strpos( $msg, 'timeout' ) || false !== strpos( $msg, 'curl error 28' ) );
 	}
 
+	/**
+	 * Connection reset / receive errors after the request left this host.
+	 *
+	 * @param WP_Error $err Transport error.
+	 * @return bool
+	 */
+	public static function is_receive_error( $err ) {
+		if ( ! is_wp_error( $err ) ) {
+			return false;
+		}
+		$msg = strtolower( (string) $err->get_error_message() );
+		foreach ( array( 'connection reset', 'recv failure', 'curl error 56', 'curl error 52', 'empty reply', 'ssl_connect', 'ssl_read' ) as $needle ) {
+			if ( false !== strpos( $msg, $needle ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Public site base for webhooks/TwiML. Optional override for reverse proxies. */
 	public function public_base_url() {
 		$override = trim( (string) get_option( 'orlt_webhook_base_url', '' ) );
@@ -169,7 +188,9 @@ class ORLT_Twilio {
 		$response = wp_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
-			$timed_out = self::is_timeout_error( $response );
+			$timed_out    = self::is_timeout_error( $response );
+			$receive      = self::is_receive_error( $response );
+			$request_sent = ( 'POST' === $method ) && ( $timed_out || $receive );
 			return array(
 				'success'       => false,
 				'code'          => 0,
@@ -177,6 +198,7 @@ class ORLT_Twilio {
 				'error'         => $response->get_error_message(),
 				'network_error' => true,
 				'timed_out'     => $timed_out,
+				'request_sent'  => $request_sent,
 			);
 		}
 
@@ -493,8 +515,9 @@ class ORLT_Twilio {
 		$creds = $this->get_credentials();
 		if ( ! $this->is_configured() ) {
 			return array(
-				'success' => false,
-				'error'   => __( 'Twilio credentials not configured.', 'orderring-lite' ),
+				'success'       => false,
+				'failure_class' => 'deferred',
+				'error'         => __( 'Twilio credentials not configured.', 'orderring-lite' ),
 			);
 		}
 
