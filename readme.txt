@@ -4,7 +4,7 @@ Tags: woocommerce, sms, twilio, pickup, notifications
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
@@ -105,6 +105,10 @@ Yes. Define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM_NUMBER` (th
 4. Twilio credentials with "Test connection" — a read-only call that confirms your account is valid before you send.
 
 == Changelog ==
+
+= 1.0.8 =
+* Fix: Lite keeps sending pickup SMS when OrderRing Pro is installed but unlicensed or expired, and stays idle when Pro is licensed (no duplicate texts).
+* Fix: STOP and START are keyed by the full international number, so two numbers sharing their last 10 digits no longer share an opt-out.
 
 = 1.0.7 =
 * New: Help & demo page (OrderRing Lite → Help & demo, also linked from the Plugins screen).

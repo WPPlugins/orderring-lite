@@ -82,8 +82,8 @@ class ORLT_Logger {
 	}
 
 	public static function phones_match( $a, $b ) {
-		$na = self::last10( $a );
-		$nb = self::last10( $b );
+		$na = self::instance()->normalize_phone( $a );
+		$nb = self::instance()->normalize_phone( $b );
 		if ( '' === $na || '' === $nb ) {
 			return false;
 		}
@@ -188,27 +188,34 @@ class ORLT_Logger {
 	}
 
 	public function phone_is_opted_out( $phone ) {
-		global $wpdb;
-		$digits = $this->digits_only( $phone );
-		if ( strlen( $digits ) < 7 ) {
+		$norm = $this->normalize_phone( $phone );
+		if ( $norm === '' ) {
 			return false;
 		}
+		foreach ( $this->opt_out_tables() as $table ) {
+			if ( $this->opt_out_identity_id( $table, $norm ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-		$last10 = self::last10( $digits );
-		$table  = $this->opt_outs_table;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$found = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT id FROM %i WHERE phone_digits = %s OR phone_digits = %s OR phone_last10 = %s LIMIT 1',
-				$table,
-				$digits,
-				$last10,
-				$last10
-			)
-		);
-
-		return ! empty( $found );
+	/**
+	 * Opt-out tables to consult. Includes Pro's table when Pro has been installed
+	 * so STOP is honoured across both plugins.
+	 *
+	 * @return string[]
+	 */
+	public function opt_out_tables() {
+		global $wpdb;
+		$tables = array( $this->opt_outs_table );
+		if ( get_option( 'toc_db_version' ) ) {
+			$pro = $wpdb->prefix . 'toc_sms_opt_outs';
+			if ( $pro !== $this->opt_outs_table ) {
+				$tables[] = $pro;
+			}
+		}
+		return array_values( array_unique( $tables ) );
 	}
 
 	public function add_opt_out_phone( $phone ) {
@@ -223,18 +230,7 @@ class ORLT_Logger {
 			return false;
 		}
 
-		$table = $this->opt_outs_table;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$existing = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT id FROM %i WHERE phone_digits = %s OR phone_last10 = %s LIMIT 1',
-				$table,
-				$digits,
-				self::last10( $digits )
-			)
-		);
-
-		if ( $existing ) {
+		if ( $this->opt_out_identity_id( $this->opt_outs_table, $norm ) ) {
 			return true;
 		}
 
@@ -253,24 +249,69 @@ class ORLT_Logger {
 
 	public function remove_opt_out_phone( $phone ) {
 		global $wpdb;
-		$digits = $this->digits_only( $phone );
-		if ( $digits === '' ) {
+		$norm = $this->normalize_phone( $phone );
+		if ( $norm === '' ) {
 			return;
 		}
+		foreach ( $this->opt_out_tables() as $table ) {
+			$ids = $this->opt_out_identity_ids( $table, $norm );
+			if ( ! $ids ) {
+				continue;
+			}
+			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$table        = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $table );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE id IN ($placeholders)", $ids ) );
+		}
+	}
 
-		$last10 = self::last10( $digits );
-		$table  = $this->opt_outs_table;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query(
+	/**
+	 * @param string $table Table name.
+	 * @param string $norm  Canonical E.164.
+	 * @return int[]
+	 */
+	private function opt_out_identity_ids( $table, $norm ) {
+		global $wpdb;
+		$digits = $this->digits_only( $norm );
+		if ( $digits === '' ) {
+			return array();
+		}
+		$table = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $table );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'DELETE FROM %i WHERE phone_digits = %s OR phone_digits = %s OR phone_last10 = %s',
-				$table,
+				"SELECT id, phone, phone_digits FROM {$table} WHERE phone = %s OR phone_digits = %s OR phone_last10 = %s",
+				$norm,
 				$digits,
-				$last10,
-				$last10
+				self::last10( $digits )
 			)
 		);
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
+		$ids = array();
+		foreach ( $rows as $row ) {
+			$stored_digits = isset( $row->phone_digits ) ? (string) $row->phone_digits : '';
+			$stored_phone  = isset( $row->phone ) ? (string) $row->phone : '';
+			if ( $stored_digits === $digits || $stored_phone === $norm ) {
+				$ids[] = (int) $row->id;
+				continue;
+			}
+			if ( $stored_phone !== '' && $this->normalize_phone( $stored_phone ) === $norm ) {
+				$ids[] = (int) $row->id;
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * @param string $table Table name.
+	 * @param string $norm  Canonical E.164.
+	 * @return int
+	 */
+	private function opt_out_identity_id( $table, $norm ) {
+		$ids = $this->opt_out_identity_ids( $table, $norm );
+		return $ids ? $ids[0] : 0;
 	}
 
 	public function find_order_by_phone( $phone ) {

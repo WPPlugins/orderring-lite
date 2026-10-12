@@ -3,7 +3,7 @@
  * Plugin Name:       OrderRing Lite
  * Plugin URI:        https://tillpress.com/lite/
  * Description:       Ready-for-pickup SMS for WooCommerce via your own Twilio account. Checkout consent and STOP/HELP/START included. Bring your own Twilio account — you pay Twilio directly, zero markup.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Author:            Tillpress
  * Author URI:        https://tillpress.com
  * Requires at least: 6.2
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ORLT_VERSION', '1.0.7' );
+define( 'ORLT_VERSION', '1.0.8' );
 define( 'ORLT_BRAND_NAME', 'OrderRing Lite' );
 define( 'ORLT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ORLT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -225,7 +225,7 @@ final class ORLT_Plugin {
 	}
 
 	public function pro_is_active() {
-		return defined( 'TOC_VERSION' ) || class_exists( 'Twilio_Order_Communicator', false );
+		return class_exists( 'ORLT_Twilio', false ) && ORLT_Twilio::pro_is_licensed();
 	}
 
 	public function pro_active_notice() {
@@ -234,7 +234,7 @@ final class ORLT_Plugin {
 			return;
 		}
 		echo '<div class="notice notice-info"><p>';
-		echo esc_html__( 'OrderRing (Pro) is active, so OrderRing Lite is idle. You can deactivate Lite — Pro already includes these SMS tools.', 'orderring-lite' );
+		echo esc_html__( 'OrderRing Pro is licensed and sending, so OrderRing Lite is idle. You can deactivate Lite — Pro already includes these SMS tools.', 'orderring-lite' );
 		echo '</p></div>';
 	}
 
