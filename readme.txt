@@ -4,7 +4,7 @@ Tags: woocommerce, sms, twilio, pickup, notifications
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
@@ -59,7 +59,7 @@ Twilio's terms and privacy policy:
 == Frequently Asked Questions ==
 
 = Do I need a Tillpress account? =
-No. OrderRing Lite is completely self-contained. There is no account to create, no login, no license key, and no call to Tillpress (the author's) servers — ever. You only need your own Twilio account to send messages.
+No. OrderRing Lite is completely self-contained. There is no account to create, no login, and no license key. The plugin never contacts Tillpress (the author's) servers unless you choose to send a support ticket from the Help & demo page. You only need your own Twilio account to send messages.
 
 = Does it work with a Twilio trial account? =
 Yes. Enter the trial Account SID, Auth Token, and From Number on the settings screen like any other Twilio account. Twilio trial accounts can only send to numbers you have verified in the Twilio Console, so use that for a smoke test. When you are ready to text real customers, upgrade the Twilio account itself — this plugin does not sell Twilio service and has no trial of its own.
@@ -106,6 +106,15 @@ Yes. Define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM_NUMBER` (th
 
 == Changelog ==
 
+
+= 1.0.11 =
+* Fix: merge tags in the pickup text are filled in once, so a customer name that looks like a tag is not expanded.
+* Fix: a repeated Twilio webhook for the same inbound message is ignored even after 24 hours.
+* Fix: shop managers can save the settings page they can open. The public site URL override stays admin-only.
+= 1.0.10 =
+* Fix: a number that replied STOP can no longer be texted from the order screen, even with "send anyway". "Send anyway" now only overrides missing checkout consent.
+* Fix: uninstalling now also removes the backup of Twilio settings copied from OrderRing Pro.
+* Readme: the FAQ now mentions the opt-in support ticket as the one time the plugin contacts Tillpress.
 = 1.0.9 =
 * Fix: inbound SMS is attributed only on a unique full-number match; suffix collisions stay unattributed.
 * New: Copy settings from OrderRing Pro (credentials, templates, STOP list) with a reversible backup. No automatic copy.
