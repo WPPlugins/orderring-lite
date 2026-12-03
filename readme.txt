@@ -1,19 +1,37 @@
-=== OrderRing Lite – SMS for WooCommerce ===
+=== OrderRing Lite – SMS Order Notifications & Pickup Texts for WooCommerce ===
 Contributors: alextechgamer
-Tags: sms, woocommerce sms, order notifications, twilio, local pickup
+Tags: woocommerce sms, sms notifications, order notifications, twilio, local pickup
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
 
-Text WooCommerce customers when an order is ready for pickup (or hits a status you pick), via your own Twilio, Vonage or Plivo. Zero markup.
+Send WooCommerce SMS order notifications through your own Twilio, Vonage or Plivo account. Texts customers when an order is ready. No markup.
 
 == Description ==
 
-OrderRing Lite texts customers when an order is ready for pickup, using **your** Twilio, Vonage or Plivo account.
+OrderRing Lite is a free WooCommerce SMS notification plugin. It texts your customers when their order is ready for pickup, or when it reaches any order status you choose, through **your own** Twilio, Vonage or Plivo account. You pay the provider's normal price per text, and OrderRing adds nothing on top.
+
+[Live demo](https://demo.tillpress.com/demo/orderring/) | [Documentation](https://tillpress.com/docs/orderring-lite/) | [Support](https://tillpress.com/support/)
+
+= Use it to =
+
+* Text customers the moment a pickup or takeout order is ready
+* Send an SMS when an order moves to Processing, Completed or any status you map
+* Text a customer from the order screen in one click
+* Get a text on your own phone for new accounts, password resets, comments or Contact Form 7 messages
+* Stay within US texting rules: checkout consent box, STOP / HELP / START handling and quiet hours
+
+= Who it is for =
+
+* Restaurants, cafes, bakeries and shops that offer local pickup
+* Small WooCommerce stores that want order texts without a monthly SMS subscription
+* Stores that already have a Twilio, Vonage or Plivo account
+
+= Features =
 
 * Send SMS from the order screen
 * Choose your SMS provider: Twilio, Vonage or Plivo. Replies, STOP opt-outs and delivery status work with all three
@@ -75,6 +93,15 @@ Twilio's terms and privacy policy:
 
 == Frequently Asked Questions ==
 
+= Can I use my own Twilio account with no per-message markup? =
+Yes, that is the only way OrderRing Lite works. You enter your own Twilio (or Vonage or Plivo) credentials, the provider bills you its normal rates, and the plugin adds nothing per message. There is no balance, credit pack or subscription.
+
+= How do I text a customer when their pickup order is ready? =
+Connect your SMS provider, then change the order's status to **Ready for Pickup** (or the status you mapped). The customer gets the text automatically if they ticked the SMS consent box at checkout. You can also send a one-off text from the order screen.
+
+= Does it send WhatsApp messages? =
+No, Lite sends SMS only. WhatsApp order updates, voice calls and two-way chat are in the paid OrderRing plugin, which is a separate plugin.
+
 = Do I need a Tillpress account? =
 No. OrderRing Lite is completely self-contained. There is no account to create, no login, and no license key. The plugin never contacts Tillpress (the author's) servers unless you choose to send a support ticket from the Help & demo page. You need your own Twilio, Vonage or Plivo account to send messages.
 
@@ -102,6 +129,12 @@ Twilio (the default), Vonage and Plivo. Pick one under **OrderRing Lite → Sett
 = Does it need WooCommerce? =
 
 No. Without WooCommerce, Lite sends texts through your selected Twilio, Vonage or Plivo account, runs WordPress event triggers and handles STOP/HELP/START replies. The ready-for-pickup text and the checkout consent box need WooCommerce.
+
+= Can it send an SMS when a Contact Form 7 form is sent? =
+Yes. On **OrderRing Lite → Triggers**, add a rule for "A Contact Form 7 form is sent". It can text your admin number, and it can text the person who sent the form if they ticked a consent checkbox you map in the rule. Put any form field in the message as {field:your-name}. Only submissions Contact Form 7 accepted start a text, and texts are rate limited per visitor IP and per number.
+
+= Can it text me about new WordPress users, password resets or comments? =
+Yes, on any WordPress site, with or without WooCommerce. Triggers can text your admin number when someone creates an account, after a password is reset, or when a comment is posted. These texts go to your admin number only.
 
 = Is there a license key or trial? =
 No. Every feature listed above works without a key, trial, or phone-home to the author.
@@ -141,6 +174,9 @@ Yes. For Twilio, define `ORLT_ACCOUNT_SID`, `ORLT_AUTH_TOKEN`, and/or `ORLT_FROM
 
 
 
+
+= 1.5.3 =
+* Docs: clearer plugin name, short description and overview on WordPress.org (what it does, who it is for, demo and docs links), plus FAQ entries on using your own Twilio account, pickup texts and WhatsApp. No code changes.
 = 1.5.2 =
 * Fix: no more "_load_textdomain_just_in_time was called incorrectly" notices in the debug log. Event trigger rules now attach on init instead of earlier.
 = 1.5.1 =
